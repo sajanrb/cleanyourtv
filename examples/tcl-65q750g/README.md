@@ -1,7 +1,8 @@
 # TCL 65Q750G (Smart TV Pro, G05)
 
 Everything one TV needed, kept together so it can be put back: the debloat list, the launcher theme and
-its wallpapers, and what was done in what order.
+its wallpapers, and what was done in what order. The backups taken before the first change, and the
+before-and-after screenshots, are in [`docs/my-tv/`](../../docs/my-tv/README.md).
 
 - **Set:** TCL 65Q750G, sold as TCL Smart TV Pro. Device `G05`, product `G05_4K_US`, board `C05`,
   MediaTek MT5889, 2.7 GB RAM.

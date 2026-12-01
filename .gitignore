@@ -10,6 +10,11 @@ backup/
 # session screenshots and working notes (may show the Wi-Fi name or account avatar) stay local
 shots/
 work/
+# Fork only: docs/my-tv/ is this owner's own record, kept in the repository on purpose so the TV can be
+# recovered from a clone alone. What goes in there is read and redacted first (serials, MAC addresses
+# and Wi-Fi names); the rules above still cover a working session's raw backup/ and shots/.
+!docs/my-tv/backup/
+!docs/my-tv/shots/
 # Perfetto traces from tools/trace.py: large, and they hold the TV's process list
 traces/
 # Results from tools/bench.py: result.json carries the address the run was given and the TV's fingerprint.
