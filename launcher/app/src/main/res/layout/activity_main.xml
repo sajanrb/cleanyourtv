@@ -173,13 +173,17 @@
             android:clipChildren="false"
             android:clipToPadding="false">
 
+            <!-- Lock-screen header (noir fork): the whole block is centred and the clock row is stacked
+                 under the date, as on an iPhone lock screen, instead of the stock left-aligned
+                 greeting-over-[clock | date] row. Every id and the leftBlock nesting are unchanged, so
+                 the code that aligns the top buttons and the stats panel to this block still works; only
+                 gravity, order and sizes differ. -->
             <LinearLayout
                 android:id="@+id/leftBlock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
-                android:layout_toStartOf="@+id/topButtons"
-                android:layout_marginEnd="16dp"
+                android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <!-- The header texts use gravity left, not start: the launcher lays out left to right
@@ -187,75 +191,41 @@
                      right edge of these full-width lines instead of staying under the clock. -->
                 <TextView
                     android:id="@+id/greeting"
-                    android:gravity="left"
+                    android:gravity="center_horizontal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:singleLine="true"
                     android:ellipsize="end"
-                    android:layout_marginStart="4dp"
+                    android:layout_marginBottom="2dp"
                     android:textColor="#8CFFFFFF"
-                    android:textSize="12sp"
+                    android:textSize="15sp"
                     android:fontFamily="@string/font_medium"
                     android:letterSpacing="0.22"
                     android:textAllCaps="true" />
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:baselineAligned="true">
+                    android:layout_gravity="center_horizontal"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
 
-                    <TextClock
-                        android:id="@+id/clock"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:format12Hour="h:mm"
-                        android:format24Hour="HH:mm"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="52sp"
-                        android:fontFamily="@string/font_light"
-                        android:letterSpacing="-0.04"
-                        android:fontFeatureSettings="tnum"
-                        android:includeFontPadding="false" />
-
-                    <TextClock
-                        android:id="@+id/ampm"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:layout_gravity="bottom"
-                        android:layout_marginBottom="8dp"
-                        android:format12Hour="a"
-                        android:format24Hour=""
-                        android:textColor="#B3FFFFFF"
-                        android:textSize="15sp"
-                        android:fontFamily="@string/font_medium"
-                        android:letterSpacing="0.08"
-                        android:textAllCaps="true" />
-
-                    <View
-                        android:id="@+id/clockDivider"
-                        android:layout_width="1dp"
-                        android:layout_height="26dp"
-                        android:layout_gravity="bottom"
-                        android:layout_marginStart="16dp"
-                        android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="8dp"
-                        android:background="#33FFFFFF" />
-
+                    <!-- The date sits above the clock here, as on a phone lock screen, with the weather on
+                         the same line, and the clock row below it holds the time with AM/PM beside it. The
+                         divider the stock header puts between clock and date has nothing to separate in
+                         this order, so it is gone. -->
                     <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="bottom"
-                        android:layout_marginBottom="9dp"
-                        android:orientation="vertical">
+                        android:layout_gravity="center_horizontal"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <!-- Shamsi date ("27 Mehr 1405"), shown when shamsi_date is on. -->
                         <TextView
                             android:id="@+id/shamsiDate"
-                            android:gravity="left"
-                            android:layout_width="match_parent"
+                            android:gravity="center_horizontal"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:singleLine="true"
                             android:ellipsize="end"
@@ -268,8 +238,8 @@
 
                         <TextClock
                             android:id="@+id/date"
-                            android:gravity="left"
-                            android:layout_width="match_parent"
+                            android:gravity="center_horizontal"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:singleLine="@bool/date_single_line"
                             android:maxLines="2"
@@ -278,7 +248,7 @@
                             android:format12Hour="@string/date_format_home"
                             android:format24Hour="@string/date_format_home"
                             android:textColor="#A6FFFFFF"
-                            android:textSize="14sp"
+                            android:textSize="19sp"
                             android:fontFamily="@string/font_regular"
                             android:letterSpacing="0.14"
                             android:textAllCaps="true" />
@@ -286,8 +256,8 @@
                         <!-- Lunar date ("Lunar 13/9 · Year of the Horse"), shown when lunar_date is on. -->
                         <TextView
                             android:id="@+id/lunarDate"
-                            android:gravity="left"
-                            android:layout_width="match_parent"
+                            android:gravity="center_horizontal"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:singleLine="true"
@@ -297,6 +267,88 @@
                             android:fontFamily="@string/font_regular"
                             android:letterSpacing="0.14"
                             android:textAllCaps="true"
+                            android:visibility="gone" />
+
+                        <!-- The weather rides the date line, so the clock below it stays the one thing in
+                             the middle of the screen. Hidden until HomeGlance has a reading. -->
+                        <TextView
+                            android:id="@+id/glanceWeather"
+                            style="@style/GlancePill"
+                            android:layout_marginStart="16dp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <!-- The time itself, under the date, on a frosted slab: translucent numerals over a
+                         translucent panel, so the wallpaper shows through both and the clock reads as the
+                         same glass as the dock and the pills. AM/PM rides the baseline at the end; the
+                         stock divider is kept (code shows and hides it) but has nothing to divide in this
+                         order, so it is zero-width and invisible. -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/clock_glass"
+                        android:paddingStart="48dp"
+                        android:paddingEnd="48dp"
+                        android:paddingTop="10dp"
+                        android:paddingBottom="18dp"
+                        android:orientation="horizontal"
+                        android:baselineAligned="true">
+
+                        <TextClock
+                            android:id="@+id/clock"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:format12Hour="h:mm"
+                            android:format24Hour="HH:mm"
+                            android:textColor="#D4FFFFFF"
+                            android:textSize="150sp"
+                            android:fontFamily="@string/font_light"
+                            android:letterSpacing="-0.055"
+                            android:fontFeatureSettings="tnum"
+                            android:includeFontPadding="false" />
+
+                        <TextClock
+                            android:id="@+id/ampm"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_gravity="bottom"
+                            android:layout_marginBottom="26dp"
+                            android:format12Hour="a"
+                            android:format24Hour=""
+                            android:textColor="#B3FFFFFF"
+                            android:textSize="24sp"
+                            android:fontFamily="@string/font_medium"
+                            android:letterSpacing="0.08"
+                            android:textAllCaps="true" />
+
+                        <View
+                            android:id="@+id/clockDivider"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:background="#33FFFFFF"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <!-- What is playing, under the clock: one pill, hidden whenever nothing is. Filled by
+                         HomeGlance from the media session of a player already on the TV, so it costs no
+                         network. Not focusable: it is something to read, and focus belongs to the dock. -->
+                    <LinearLayout
+                        android:id="@+id/glanceRow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="18dp"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/glanceMedia"
+                            style="@style/GlancePill"
+                            android:maxWidth="620dp"
+                            android:drawableStart="@drawable/ic_now_playing"
                             android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>

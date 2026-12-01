@@ -438,6 +438,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     };
     /** Keeps the Home clocks moving on Android before 12 when the firmware stops ACTION_TIME_TICK (see ClockRefresh). */
     private ClockRefresh clockRefresh;
+    /** The pills under the clock, or null when a theme turns both off (the default). */
+    private HomeGlance glance;
     private final Runnable minuteTick = new Runnable() {
         @Override
         public void run() {
@@ -548,6 +550,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         greeting = findViewById(R.id.greeting);
         clockBlock = findViewById(R.id.leftBlock);
         clockRefresh = new ClockRefresh(clockBlock);
+        // Nothing is built, and no view is touched, unless a theme asked for one of the pills.
+        if (cfg.glanceMedia || cfg.glanceWeather) {
+            glance = new HomeGlance(this, findViewById(R.id.glanceRow),
+                    findViewById(R.id.glanceWeather), findViewById(R.id.glanceMedia), cfg);
+            glance.refresh();
+        }
         greetingColor = greeting.getCurrentTextColor();
         if (!cfg.showGreeting) greeting.setVisibility(View.GONE);
         // Keep the other header layouts as designed: their extra lines change the block's centre.
@@ -1120,6 +1128,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         restartIdleClock();
         promptsPaused = false;
+        if (glance != null) glance.refresh();
         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
         switch (tileRefresh.onResume(packagesChangedSinceRebuild())) {
             case REBUILD:
@@ -1329,6 +1338,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         cancelHoldOk();
         root.removeCallbacks(showIdleClock);
         endReorder();   // Home or another app while reordering keeps the order so far
+        if (glance != null) glance.stop();
         wallpaperPlayer.stop();
         stopAmbientAnimation();
         hero.animate().cancel();

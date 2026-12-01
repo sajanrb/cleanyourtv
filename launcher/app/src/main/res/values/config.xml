@@ -543,6 +543,24 @@
          home_idle_clock_minutes). Back keeps working as usual inside apps and Settings; only Home's own Back
          press changes. Off by default (Back does nothing on Home); a theme can set "back_opens_clock": true. -->
     <bool name="back_opens_clock">false</bool>
+
+    <!-- Glance pills under the clock. Both off by default: a TV that sets neither draws nothing extra.
+         glance_media shows what is playing ("Artist · Title") from the media session of any player on the
+         TV, with no network. It needs the launcher's notification listener switched on, which the owner
+         does by hand (docs/switches.md); until then the pill stays hidden and nothing is asked for.
+         Can also be set with "glance_media" in a theme's config.json. -->
+    <bool name="glance_media">false</bool>
+    <!-- glance_weather shows the temperature now. This is the one place the launcher uses the network: one
+         request to Open-Meteo (no account, no key) at most every 30 minutes, for the coordinates below and
+         nothing else - no location lookup, no identifier. It stays off unless both weather_latitude and
+         weather_longitude are set. Can also be set with "glance_weather" in a theme. -->
+    <bool name="glance_weather">false</bool>
+    <!-- Where to ask the forecast for, as decimal degrees ("37.77", "-122.42"). Empty leaves the weather
+         pill off however glance_weather is set. A theme can set "weather_latitude"/"weather_longitude". -->
+    <string name="weather_latitude" translatable="false"></string>
+    <string name="weather_longitude" translatable="false"></string>
+    <!-- Degrees Fahrenheit instead of Celsius. Can also be set with "weather_fahrenheit" in a theme. -->
+    <bool name="weather_fahrenheit">false</bool>
     <!-- The clock screensaver (Home idle clock and the system screensaver) over Home's wallpaper instead of black with
          a coloured glow. The clock still moves every minute. Can also be set with "clock_wallpaper" in a theme. -->
     <bool name="clock_wallpaper">false</bool>

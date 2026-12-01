@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Now Playing</string>
+    <string name="album_art">Album art</string>
+    <string name="play">OK  Play</string>
+    <string name="pause">OK  Pause</string>
+    <string name="prev_hint">&#9664;  Previous</string>
+    <string name="next_hint">Next  &#9654;</string>
+    <string name="nothing_playing">Nothing is playing.\nStart something in Spotify or any music app, then come back.</string>
+    <string name="needs_access">Now Playing needs permission to read what is playing.\nPress OK to open Settings, or see the add-on README for the ADB command.</string>
+</resources>

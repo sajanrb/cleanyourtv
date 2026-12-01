@@ -1,0 +1,6 @@
+{
+  "tv": "TCL 65Q750G (Smart TV Pro, G05, G05_4K_US, MediaTek MT5889)",
+  "os": "Google TV 11",
+  "brand": "TCL",
+  "notes": "21 packages: TCL Channel, waterfall, TGuard, the TCL Home panel and the store demo; `com.tcl.ttvs` kept, since it carries the firmware updater on AR67 along with TCL BI and Samba TV ACR, and `com.tcl.suspension` kept so the remote's Input key still works. `com.tcl.usercenter` and `com.tcl.smartalexa` come back at every boot. Firmware AR67, between the AR65 and AR68 reports in [tcl-g05-google-tv](tcl-g05-google-tv/): both halves worked, Home held across a cold reboot once the setup Wi-Fi was forgotten over ADB and re-joined in Settings. Remote app keys, Input, Settings and held volume all work without the key services. Ships a `config.json`: a moody night theme with a hero clock"
+}

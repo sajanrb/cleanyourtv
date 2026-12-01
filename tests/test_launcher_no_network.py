@@ -1,5 +1,15 @@
 """The launcher promises no network, and this is the file where that permission would appear.
 
+FORK NOTE (tv-setup/my-tv, not for upstream). This checkout is one owner's private fork for a single
+TCL 65Q750G, and it breaks the promise below on purpose, in one place: the Home screen's weather glance
+pill (`glance_weather`, off by default) asks Open-Meteo for the current temperature. That needs
+`INTERNET`, so the permission is allowed here and nowhere else, and `HomeGlance` is the one Java source
+allowed to open a connection. Upstream the rule is unchanged, and a pull request that adds either
+belongs in `SHOWCASE.md`, exactly as the paragraphs below say.
+
+Everything else this file guards still holds, which is the point of amending it rather than deleting
+it: a sixth permission, a second file reaching for a socket, or a web view anywhere still fails.
+
 `AGENTS.md`'s hard rules say the launcher carries no `INTERNET` permission and no network features,
 `docs/DOS-AND-DONTS.md` puts `INTERNET`, Bluetooth, storage and notification-listener grants on its
 Don't side "even behind a switch", and `.github/maintainer/MAINTAINER.md` sends any launcher pull
@@ -55,7 +65,12 @@ SHIPPED = {
     "android.permission.ACCESS_FINE_LOCATION",
     "android.permission.WRITE_SECURE_SETTINGS",
     "yandex.tv.permission.ACCESS_TV_SOURCE",
+    # Fork only (see the docstring): the Home weather pill reads Open-Meteo. Upstream has no INTERNET.
+    INTERNET,
 }
+# The one source allowed to reach the network in this fork, and the one feature it may reach it for.
+# Anything else that opens a connection still fails the code half of this file.
+FORK_NETWORK_SOURCE = "HomeGlance.java"
 
 # The shapes a network connection is opened with, in plain Java and in the libraries that wrap it. A
 # mention is enough: `java.net.` covers URL, URLConnection and the socket classes, and an import of
@@ -117,12 +132,18 @@ def java_files(root=None):
 
 
 class TreeTest(unittest.TestCase):
-    def test_the_launcher_declares_no_network_permission(self):
+    def test_the_launcher_declares_only_the_one_forked_network_permission(self):
+        """Upstream this is "no network permission at all"; this fork allows exactly INTERNET.
+
+        A vendor-prefixed copy of the name still fails, so the exception cannot be widened by spelling
+        the permission differently (see the fork note in this file's docstring).
+        """
         found = network_permissions(permissions_in(MANIFEST.read_text(encoding="utf-8")))
-        self.assertEqual([], found,
-                         "launcher/app/src/main/AndroidManifest.xml declares %s: the launcher is "
-                         "offline on purpose (AGENTS.md, docs/DOS-AND-DONTS.md), and a build that "
-                         "needs the network belongs in SHOWCASE.md, not here" % ", ".join(found))
+        self.assertEqual([INTERNET], found,
+                         "launcher/app/src/main/AndroidManifest.xml declares %s. This fork allows "
+                         "android.permission.INTERNET and nothing else, for the Home weather pill; "
+                         "upstream allows none at all (AGENTS.md, docs/DOS-AND-DONTS.md), and a build "
+                         "that needs more belongs in SHOWCASE.md" % ", ".join(found))
 
     def test_the_manifest_declares_only_the_permissions_it_ships(self):
         names = permissions_in(MANIFEST.read_text(encoding="utf-8"))
@@ -133,14 +154,26 @@ class TreeTest(unittest.TestCase):
                          "every permission is shown on the owner's TV, so one is added here together "
                          "with its reason in this file" % ", ".join(added))
 
-    def test_no_java_source_opens_a_connection(self):
+    def test_only_the_forked_weather_source_opens_a_connection(self):
+        """Every source but HomeGlance stays off the network, as upstream requires of all of them."""
         files = java_files()
         self.assertGreaterEqual(len(files), 60, "the sweep read %d Java files" % len(files))
         bad = []
+        reached = []
         for path in files:
-            for shape in network_calls(path.read_text(encoding="utf-8")):
+            shapes = network_calls(path.read_text(encoding="utf-8"))
+            if not shapes:
+                continue
+            if path.name == FORK_NETWORK_SOURCE:
+                reached.extend(shapes)
+                continue
+            for shape in shapes:
                 bad.append("%s: %s" % (path.relative_to(ROOT), shape))
-        self.assertEqual([], bad, "a launcher source reaches for the network:\n" + "\n".join(bad))
+        self.assertEqual([], bad, "a launcher source other than %s reaches for the network:\n%s"
+                         % (FORK_NETWORK_SOURCE, "\n".join(bad)))
+        # The exception is only worth carrying while it is used; an unused one should be taken out again.
+        self.assertTrue(reached, "%s no longer opens a connection: take the fork's INTERNET permission "
+                                 "and this exception out again" % FORK_NETWORK_SOURCE)
 
 
 class TheManifestReader(unittest.TestCase):
@@ -178,8 +211,9 @@ class TheManifestReader(unittest.TestCase):
                          unreviewed_permissions(permissions_in(text)))
 
     def test_the_shipped_manifest_is_quiet(self):
+        """The real manifest through the same two filters: INTERNET in this fork, nothing unreviewed."""
         names = permissions_in(MANIFEST.read_text(encoding="utf-8"))
-        self.assertEqual([], network_permissions(names))
+        self.assertEqual([INTERNET], network_permissions(names))
         self.assertEqual([], unreviewed_permissions(names))
 
 

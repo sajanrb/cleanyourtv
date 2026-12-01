@@ -1,0 +1,72 @@
+{
+  "columns": 6,
+  "dock_row": true,
+  "fill_dock": true,
+  "single_row": true,
+  "background_color": "#05070A",
+  "wallpaper": true,
+  "wallpaper_rotation_minutes": 30,
+  "wallpaper_order": "sequential",
+  "wallpaper_captions": false,
+  "wallpaper_dim": 20,
+  "wallpaper_true_color": true,
+  "wallpaper_moods": {
+    "morning": [
+      "02-valley-mist.jpg"
+    ],
+    "evening": [
+      "04-dusk.jpg",
+      "08-aurora-ridge.jpg"
+    ],
+    "night": [
+      "06-moonrise.jpg",
+      "07-starfield.jpg"
+    ]
+  },
+  "sky_intensity": 0,
+  "dock_band": true,
+  "dock_glass": true,
+  "dock_opacity": 45,
+  "dock_even_padding": true,
+  "dock_title": false,
+  "glass_style": "glass",
+  "focus_overshoot": false,
+  "advanced_effects": true,
+  "app_glow": true,
+  "ambient_glow": false,
+  "show_greeting": false,
+  "show_network_pill": false,
+  "show_inputs_pill": false,
+  "icon_only_buttons": true,
+  "icon_only_inputs": true,
+  "app_library": true,
+  "library_button": true,
+  "show_library_pill": false,
+  "library_ok_opens": true,
+  "tile_menu": true,
+  "back_opens_clock": true,
+  "home_idle_clock_minutes": 5,
+  "clock_wallpaper": true,
+  "clock_wallpaper_dim": 25,
+  "clock_glow": false,
+  "hidden_apps": [
+    "com.tcl.tv",
+    "com.tcl.suspension",
+    "com.tcl.smartalexa"
+  ],
+  "live_tv_package": "com.tcl.tv",
+  "dock_apps": [
+    "com.netflix.ninja",
+    "com.google.android.youtube.tv",
+    "com.amazon.amazonvideo.livingroom",
+    "com.disney.disneyplus",
+    "com.apple.atve.androidtv.appletv",
+    "com.spotify.tv.android"
+  ],
+  "glance_media": true,
+  "glance_weather": true,
+  "weather_latitude": "35.23",
+  "weather_longitude": "-80.84",
+  "weather_fahrenheit": true,
+  "dock_band_all": true
+}

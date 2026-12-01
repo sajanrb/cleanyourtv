@@ -136,6 +136,20 @@ final class Config {
     final boolean iconOnlyVpn;
     /** Back on the Home screen opens the clock screensaver instead of doing nothing (config.xml / theme back_opens_clock). */
     final boolean backOpensClock;
+    /**
+     * The glance pills under the clock (config.xml / theme glance_media, glance_weather and the
+     * weather_* keys below). Set after construction rather than through the constructor, which already
+     * carries about a hundred parameters; see {@link #readGlance}.
+     */
+    boolean glanceMedia;
+    /** The weather pill. Needs weather_latitude and weather_longitude, or it stays off. */
+    boolean glanceWeather;
+    /** Where to ask the forecast for. Empty (the default) leaves the weather pill off. */
+    String weatherLatitude = "";
+    /** @see #weatherLatitude */
+    String weatherLongitude = "";
+    /** Degrees Fahrenheit instead of Celsius in the weather pill (theme weather_fahrenheit). */
+    boolean weatherFahrenheit;
     /** The ambient glow takes a new app's colour in one frame instead of dipping and fading (config.xml / theme glow_snap). */
     final boolean glowSnap;
     /** The remote's Settings button clears the TV Settings task before opening it (config.xml / theme settings_key_clear_task). */
@@ -717,7 +731,7 @@ final class Config {
         Festival festival = json == null ? Festival.NONE : Festival.parse(festivalName(json),
                 string(json, "festival_until", ""), string(json, "greeting", ""), string(json, "accent_color", ""));
 
-        return new Config(dock, fillDock, hidden, libraryApps, libraryExcludedApps, liveTv, liveTvAction, liveTvInputId, packageMap(launchActions), packageMap(appLabels),
+        Config cfg = new Config(dock, fillDock, hidden, libraryApps, libraryExcludedApps, liveTv, liveTvAction, liveTvInputId, packageMap(launchActions), packageMap(appLabels),
                 packageMap(appBanners), panelService, panelAction, panelExtra, coocaaSources, inputAction, inputSources, inputUriScheme, Math.max(1, columns),
                 Math.max(0, rowsBelow), animations, advancedEffects, shamsi, greetingName, moduleCards, reducedMotion, bootToLiveTv,
                 openOnStartChoice, dockTitle, dockRow, topMenu, launcherSettingsButton, reorderButton, showNetworkPill, showInputsPill,
@@ -733,6 +747,29 @@ final class Config {
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
                 settingsKeyClearTask);
+        readGlance(cfg, res, json);
+        return cfg;
+    }
+
+    /**
+     * The glance pills, read straight onto the Config after it is built.
+     *
+     * <p>They are set here rather than passed in because the constructor above already carries about a
+     * hundred parameters; five more would make every call site harder to read for no gain. Nothing has
+     * seen the Config yet when this runs, so the fields are effectively final from the caller's side.
+     */
+    private static void readGlance(Config cfg, Resources res, JSONObject json) {
+        cfg.glanceMedia = res.getBoolean(R.bool.glance_media);
+        cfg.glanceWeather = res.getBoolean(R.bool.glance_weather);
+        cfg.weatherLatitude = res.getString(R.string.weather_latitude);
+        cfg.weatherLongitude = res.getString(R.string.weather_longitude);
+        cfg.weatherFahrenheit = res.getBoolean(R.bool.weather_fahrenheit);
+        if (json == null) return;
+        cfg.glanceMedia = bool(json, "glance_media", cfg.glanceMedia);
+        cfg.glanceWeather = bool(json, "glance_weather", cfg.glanceWeather);
+        cfg.weatherLatitude = string(json, "weather_latitude", cfg.weatherLatitude);
+        cfg.weatherLongitude = string(json, "weather_longitude", cfg.weatherLongitude);
+        cfg.weatherFahrenheit = bool(json, "weather_fahrenheit", cfg.weatherFahrenheit);
     }
 
     /**
