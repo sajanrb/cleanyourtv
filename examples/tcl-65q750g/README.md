@@ -104,6 +104,21 @@ its docstring says what this fork changed and why.
 | [`addons/weather`](../../addons/weather/) | The forecast as a card. Open-Meteo, no account or key |
 | [`addons/now-playing`](../../addons/now-playing/) | What is playing, with the remote as the transport. No network; written for this TV |
 
+## Not done, on purpose
+
+- **The app library and Settings are top-right buttons, not tiles in the dock.** Putting them in the
+  scrolling row was wanted and not built: `AppAdapter` is built on `ResolveInfo`, one real Android
+  activity per tile, so a synthetic "open the library" entry needs its own item type threaded through
+  the sorting, the saved order, focus and launching - the Home path, which is the part of this launcher
+  that strands a TV on a black screen when it goes wrong. `dock_band_all` fixed the thing that was
+  actually broken (the glass band stopped after the sixth app while the row scrolled on), and the two
+  round buttons are one Up press away.
+- **ADB is still open on this TV.** Port 5555, plaintext, no authentication for anything already on the
+  network. Close it when the work stops: Settings > System > Developer options, Network debugging and
+  USB debugging off, then
+  `TV_HOST=<tv ip> tools/venv/bin/python tools/adb-closed.py <tv ip>` - only that tool reporting the
+  port closed counts, not how the toggle looks.
+
 ## Measured here
 
 | | |
