@@ -62,5 +62,11 @@
     "com.disney.disneyplus",
     "com.apple.atve.androidtv.appletv",
     "com.spotify.tv.android"
-  ]
+  ],
+  "glance_media": true,
+  "glance_weather": true,
+  "weather_latitude": "35.23",
+  "weather_longitude": "-80.84",
+  "weather_fahrenheit": true,
+  "dock_band_all": true
 }

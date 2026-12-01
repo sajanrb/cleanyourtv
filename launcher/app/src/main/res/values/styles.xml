@@ -26,6 +26,28 @@
     </style>
     <style name="TopButton" parent="TopButtonBase" />
 
+    <!-- A glance pill under the clock (weather, what is playing): the same frosted glass as the top
+         buttons, but something to read rather than to press, so it takes no focus and leaves the D-pad
+         path from the top bar to the dock exactly as it was. -->
+    <style name="GlancePill">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">38dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/pill_bg</item>
+        <item name="android:textColor">#D9FFFFFF</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@string/font_medium</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:drawablePadding">9dp</item>
+        <item name="android:drawableTint">#D9FFFFFF</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:focusable">false</item>
+        <item name="android:clickable">false</item>
+    </style>
+
     <!-- Icon-only pill: a 42dp circle (pill_bg's 21dp corners) with the 22dp icon centred by even padding. Give it a
          contentDescription, since there is no text. -->
     <style name="TopButtonIcon" parent="TopButtonBase">

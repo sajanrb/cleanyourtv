@@ -35,6 +35,11 @@ rule sit on its wanted list until a screenshot arrives.
 | `settings_key_panel` | <img src="quick-settings-panel.jpg" width="320" alt="settings_key_panel on a TV"> |
 | `home_idle_clock_minutes` | <img src="clock-screensaver.png" width="320" alt="home_idle_clock_minutes on a TV"> |
 | `back_opens_clock` | <img src="switches/back_opens_clock.jpg" width="320" alt="back_opens_clock on a TV"> |
+| `glance_media` | <img src="switches/glance_media.jpg" width="320" alt="glance_media on a TV"> |
+| `glance_weather` | <img src="switches/glance_weather.jpg" width="320" alt="glance_weather on a TV"> |
+| `weather_latitude` | <img src="switches/weather_latitude.jpg" width="320" alt="weather_latitude on a TV"> |
+| `weather_longitude` | <img src="switches/weather_longitude.jpg" width="320" alt="weather_longitude on a TV"> |
+| `weather_fahrenheit` | <img src="switches/weather_fahrenheit.jpg" width="320" alt="weather_fahrenheit on a TV"> |
 | `gamepad_passthrough` | <img src="switches/gamepad_passthrough.jpg" width="320" alt="gamepad_passthrough on a TV"> |
 | `home_ignore_channel_keys` | <img src="switches/home_ignore_channel_keys.png" width="320" alt="home_ignore_channel_keys on a TV"> |
 | `consume_volume_keys` | <img src="switches/consume_volume_keys.jpg" width="320" alt="consume_volume_keys on a TV"> |

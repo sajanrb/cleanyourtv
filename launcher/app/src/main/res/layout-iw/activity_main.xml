@@ -312,6 +312,32 @@
                             android:includeFontPadding="false" />
                     </LinearLayout>
 
+                    <!-- The glance pills, as in the default layout so HomeGlance finds the same ids here.
+                         This layout keeps the stock right-to-left header rather than the fork's centred
+                         lock-screen one, so both pills sit together under the clock; each hides itself,
+                         and the row goes when there is nothing to show. -->
+                    <LinearLayout
+                        android:id="@+id/glanceRow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/glanceWeather"
+                            style="@style/GlancePill"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/glanceMedia"
+                            style="@style/GlancePill"
+                            android:layout_marginStart="12dp"
+                            android:maxWidth="520dp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
                 </LinearLayout>
             </LinearLayout>
 

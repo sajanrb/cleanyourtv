@@ -21,6 +21,13 @@
     <!-- YaOS (Yandex TV OS): HDMI, AV and the tuner all play in com.yandex.tv.live, whose activities require
          this permission (protection level normal, so it is granted at install). Ignored on other TVs. -->
     <uses-permission android:name="yandex.tv.permission.ACCESS_TV_SOURCE" />
+    <!-- NOTE: this fork departs from the upstream launcher, which declares no INTERNET permission at all.
+         It is here for one feature and one host: the weather glance pill (glance_weather), which asks
+         Open-Meteo for the current temperature at the coordinates in the config, at most every 30 minutes,
+         on a background thread, and only while Home is on screen. There is no account, no key, no
+         identifier and no analytics, and with glance_weather off - the default - no request is ever made.
+         Taking the pill out again means taking this line out again. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Android 11+ package visibility: lets the launcher list the TV apps it shows as tiles, and the
          apps that declare a module card (docs/specs/card.md). -->
@@ -251,6 +258,19 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/input_key_service" />
+        </service>
+
+        <!-- Lets MediaSessionManager tell Home what is playing, for the glance_media pill. It handles no
+             notification (MediaGlanceService is an empty subclass) and does nothing until the owner
+             enables it by hand; until then getActiveSessions throws and the pill stays hidden. -->
+        <service
+            android:name=".MediaGlanceService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
         </service>
     </application>
 </manifest>

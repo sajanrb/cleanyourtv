@@ -63,9 +63,38 @@ A factory reset undoes all of it too. Nothing here was uninstalled and nothing w
 [`make_wallpaper.py`](make_wallpaper.py) draws the abstract backdrop used before the ridgelines; it is
 kept because it needs no photo and no licence, for anyone who wants a plain dark field instead.
 
-The launcher also carries a **hero clock** for this TV (128sp instead of 52sp, with the date and
-greeting scaled to match), which is a change to the launcher layout on this branch,
-not something a theme can set.
+The launcher also carries a **lock-screen header** for this TV, which is a change to the launcher layout
+on this branch rather than something a theme can set: the date on top, the time under it at 150sp on a
+frosted slab (`drawable/clock_glass.xml`: a translucent white gradient over a hairline rim, so the
+wallpaper shows through both the panel and the numerals), the whole block centred.
+
+Two **glance pills** sit with it, both off by default and set here in `config.json`:
+
+- `glance_media` on the date line's row below the clock: what is playing, as "Artist · Title", read from
+  the media session of any player on the TV. No network. A paused track still shows, so the pill does
+  not vanish the moment you press pause - Spotify sits at `STATE_PAUSED` with the track still loaded.
+- `glance_weather` beside the date: the temperature now, with `weather_latitude`/`weather_longitude`.
+
+`glance_media` needs the launcher's notification listener allowed, which is the only way a non-system
+app may read another app's session. On this TV, writing `enabled_notification_listeners` by hand looked
+like it worked and never bound the service, and the written value was gone after a reboot. This is what
+worked, and held:
+
+```bash
+TV_HOST=<tv ip> tools/venv/bin/python tools/tv.py \
+  "cmd notification allow_listener com.gathin.tvhome/com.gathin.tvhome.MediaGlanceService"
+# check the list that actually decides:
+TV_HOST=<tv ip> tools/venv/bin/python tools/tv.py \
+  'dumpsys notification | grep -A4 "Allowed notification listeners:"'
+```
+
+Undo with `disallow_listener` and the same component.
+
+`glance_weather` is the one place this launcher uses the network, and the fork carries the `INTERNET`
+permission only for it: one request to Open-Meteo (no account, no key) every 30 minutes, while Home is
+on screen, for those coordinates and nothing else. Upstream's launcher declares no network permission at
+all, and `tests/test_launcher_no_network.py` still holds that line for every other file and permission -
+its docstring says what this fork changed and why.
 
 ## Add-ons on this set
 

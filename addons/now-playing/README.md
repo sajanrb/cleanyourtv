@@ -31,20 +31,22 @@ Enable it once, either way:
 
 - **On the TV:** open Now Playing and press OK on the message, which opens the notification-access screen,
   then switch Now Playing on. Some TV builds have no such screen; use the command below.
-- **Over ADB**, appending to what is already enabled rather than replacing it:
+- **Over ADB**, with the command that asks Android to allow it:
 
   ```bash
   TV_HOST=<tv ip> tools/venv/bin/python tools/tv.py \
-    "settings get secure enabled_notification_listeners"
-  # then, with the existing value as $CURRENT:
-  TV_HOST=<tv ip> tools/venv/bin/python tools/tv.py \
-    "settings put secure enabled_notification_listeners $CURRENT:com.gathin.nowplaying/com.gathin.nowplaying.SessionAccessService"
+    "cmd notification allow_listener com.gathin.nowplaying/com.gathin.nowplaying.SessionAccessService"
   ```
 
-  Keep the colon between entries, and keep the entry that is already there: on Google TV it is the stock
-  launcher's own listener, and dropping it costs the launcher its notifications.
+  Undo with `disallow_listener` and the same component, or uninstall the app.
 
-Undo: put the original value back, or uninstall the app.
+  **Use that command, not `settings put secure enabled_notification_listeners`.** Writing the setting by
+  hand looks like it works - the value reads back with the component in it - while Android never binds
+  the service, so the app keeps saying it has no permission. On a TCL 65Q750G (Google TV 11) the written
+  value also disappeared at the next boot, leaving only the stock launcher's own listener. The
+  `cmd notification` route went through at once and held:
+  `dumpsys notification | grep -A4 "Allowed notification listeners:"` is where to check, and it is the
+  list that decides, not the setting.
 
 ## The remote
 
