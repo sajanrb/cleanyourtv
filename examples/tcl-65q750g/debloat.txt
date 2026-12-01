@@ -1,0 +1,87 @@
+# TCL 65Q750G (sold as TCL Smart TV Pro; device G05, product G05_4K_US, board C05, MediaTek MT5889)
+# Google TV 11, firmware AR2101, incremental AR67, 2.7 GB RAM, on Wi-Fi
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-65q750g/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-65q750g/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Open ADB: Settings > System > About > press OK on "Build" 7 times, then
+# Settings > System > Developer options > USB debugging and Network debugging on.
+# Close it again when you are done: switch Network debugging (and USB debugging) back off, then check with
+# `tools/adb-closed.py <tv ip>`, which is the only thing that counts as "closed" - not how the toggle looks.
+# Port 5555 is plaintext while it is open.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx (pass it to restore.sh, the default is wrong here).
+# Live TV app: com.tcl.tv (.TVActivity; keep it, it also owns HDMI/antenna playback through com.tcl.tvinput's
+# passthrough input). Keep com.tcl.tvinput, com.tcl.settings, com.tcl.system.server, com.tcl.keyhelp,
+# com.tcl.autopair, com.tcl.tcl_bt_rcu_service (remote) and com.tcl.providers.config.
+#
+# This unit is the 65" sibling of the 55Q750G in examples/tcl-g05-google-tv, on a build that list does not
+# cover: incremental AR67, between its AR65 and AR68 reports. Both halves worked here, like AR65 and AR71:
+# - Rebooted after applying. 19 of the 21 packages below stayed disabled; com.tcl.usercenter and
+#   com.tcl.smartalexa come back at every boot, as that list says they do on this board.
+# - The launcher took Home and held it across a cold reboot (mFocusedApp = com.gathin.tvhome, no
+#   RecoveryActivity in logcat), unlike the AR68 report where setupwraith took Home back.
+# - Wi-Fi: the saved network belonged to com.google.android.tungsten.setupwraith, so disable.sh skips it
+#   (it would delete the network and take the TV off Wi-Fi and ADB). Forgetting it in Settings is reported
+#   not to take on this board; `tools/tv.py "cmd wifi forget-network <id>"` did, and re-joining it in
+#   Settings with the password gave it to com.android.tv.settings. Wi-Fi then survived disabling
+#   setupwraith. Order that worked: forget and re-join the network, disable setupwraith, then
+#   launcher/build-and-install.sh, which starts the new launcher and only then disables launcherx.
+#   Its first run (before the network changed hands) correctly refused and rolled launcherx back.
+# - Remote: Input, Settings, the Netflix/YouTube/Prime app buttons and held volume (which still ramps) all
+#   worked with launcherx off, without INPUT_KEY_SERVICE or HOME_KEY_SERVICE and with com.tcl.suspension kept.
+# - com.tcl.ttvs carries the firmware updater on this build too (.versionUpdateApp.core.UI.SystemUpdateActivity),
+#   along with TCL's BI analytics and Samba TV ACR: it is kept here, commented out below, for updates.
+
+# TCL content, ads and promos
+com.tcl.tv.plus                        # TCL TV+ content app
+com.tcl.channelplus                    # TCL Live FAST channels
+com.tcl.tv.tclchannel                  # TCL Channel, bundles Google Mobile Ads
+com.tcl.waterfall.overseas             # TCL content "waterfall" recommendations
+com.tcl.partnercustomizer              # TCL tweaks to Google TV home rows
+com.tcl.messagebox                     # TCL pushed messages and promos
+com.tcl.usercenter                     # TCL account sign-in; the firmware re-enables this at every boot
+com.tcl.dashboard                      # "TCL Home" panel, gift box and promos; no remote key uses it
+
+# Telemetry and background services
+com.tcl.guard                          # TGuard: "health info", device-use tracking, memory cleaner
+
+# Retail demo / store mode
+com.tcl.esticker
+
+# Preloaded apps and services
+com.tcl.ocean.instructions             # e-manual
+com.tcl.ui_mediaCenter                 # re-enable to play media from USB drives
+com.tcl.gallery
+android.autoinstalls.config.google.gtvpai
+com.google.android.feedback
+com.google.android.marvin.talkback     # re-enable if you use the screen reader
+com.google.android.apps.tv.dreamx      # ambient mode screensaver; the launcher's clock screensaver replaces it
+
+# Unused Google apps (this owner's choice; uncomment what you don't use either)
+com.google.android.youtube.tvmusic
+com.google.android.play.games
+com.google.android.videos              # Google TV / Play Movies storefront
+
+# Alexa (this owner uses Google Assistant instead; the firmware re-enables it at every boot)
+com.tcl.smartalexa
+
+# Kept on this set, each a choice the next owner makes for themselves:
+# com.tcl.ttvs                         # TCL BI and Samba TV ACR, and the firmware updater on AR67
+# com.tcl.suspension                   # Quick Panel; disabling it stops the remote's Input key working
+# com.tcl.gamebar                      # console game-mode overlay
+# com.google.android.apps.mediashell   # Chromecast built-in
+# com.google.android.katniss           # Google Assistant / voice search
+# com.tcl.assistant                    # TCL voice service
+# com.google.android.tv.assistant      # assistant LED service
+# com.tcl.airplay2                     # AirPlay, together with the next line
+# com.mediatek.AirplayAPK
+# com.google.android.tv.remote.service # phone remote
+#
+# For the Clean Your TV launcher: disable.sh skips setupwraith while it owns the saved Wi-Fi network, and
+# launcherx goes later, in launcher/build-and-install.sh. See the header for the order that worked here.
+# com.google.android.tungsten.setupwraith
+
+# Unclear, left enabled: com.tcl.eva (EvaService, RemoterService), com.mediatek.backgrounddetection,
+# com.tcl.micmanager, com.tcl.externaldevice.update (peripheral updater), smartconnect.tv

@@ -1,0 +1,85 @@
+# TCL 65Q750G (Smart TV Pro, G05)
+
+Everything one TV needed, kept together so it can be put back: the debloat list, the launcher theme and
+its wallpapers, and what was done in what order.
+
+- **Set:** TCL 65Q750G, sold as TCL Smart TV Pro. Device `G05`, product `G05_4K_US`, board `C05`,
+  MediaTek MT5889, 2.7 GB RAM.
+- **Software:** Google TV 11 (SDK 30), firmware `AR2101`, incremental **`AR67`**.
+- **Network:** Wi-Fi.
+
+The 55" sibling is [tcl-g05-google-tv](../tcl-g05-google-tv/), on the same board. This folder exists
+because `AR67` is not one of the builds that list reports, and the two halves behave differently by
+build there: `AR65` and `AR71` kept the new launcher as Home, `AR68` did not. **`AR67` behaves like
+`AR65`/`AR71`:** both halves worked.
+
+## What was done, in order
+
+1. **Backed up** the package list, the disabled list, `getprop` and all settings.
+2. **Debloated** in four batches with a screenshot between each, 21 packages
+   ([`debloat.txt`](debloat.txt)). Rebooted after a `sync` and a 15 second wait.
+   19 held; `com.tcl.usercenter` and `com.tcl.smartalexa` come back at every boot, as the G05 list says.
+3. **Handed the Wi-Fi network over.** `dumpsys wifi` showed the saved network belonged to
+   `com.google.android.tungsten.setupwraith`, so disabling it would have deleted the network and taken
+   the TV off Wi-Fi and ADB. Forgetting it in the TV's own Settings is reported not to take on this
+   board; `cmd wifi forget-network <id>` did. Re-joining it in Settings with the password gave it to
+   `com.android.tv.settings`, and the network survived the next step.
+4. **Disabled setupwraith**, then ran `launcher/build-and-install.sh`, which starts the new launcher and
+   only then disables the stock one. Its first run, before the handover, correctly refused and rolled
+   `launcherx` back, which is the guard working.
+5. **Pushed the theme** in [`config.json`](config.json) with `tools/theme.sh`.
+
+## Putting it back
+
+```bash
+# every package re-enabled (the stock launcher here is launcherx, not the script's default)
+TV_HOST=<tv ip> tools/restore.sh examples/tcl-65q750g/debloat.txt com.google.android.apps.tv.launcherx
+
+# the launcher's built-in look, instead of this theme
+TV_HOST=<tv ip> tools/theme.sh --reset
+
+# the stock Google TV home back in charge
+TV_HOST=<tv ip> tools/venv/bin/python tools/tv.py "pm enable com.google.android.apps.tv.launcherx"
+TV_HOST=<tv ip> tools/venv/bin/python tools/tv.py "pm enable com.google.android.tungsten.setupwraith"
+TV_HOST=<tv ip> tools/venv/bin/python tools/tv.py "cmd package set-home-activity com.google.android.apps.tv.launcherx/.home.HomeActivity"
+```
+
+A factory reset undoes all of it too. Nothing here was uninstalled and nothing was flashed.
+
+## The theme
+
+[`config.json`](config.json) is a night look built from existing keys, pushed with
+`tools/theme.sh examples/tcl-65q750g`:
+
+- Five moonlit ridgeline wallpapers in [`wallpapers/`](wallpapers/), by time of day, rotating every
+  30 minutes. They are the `ridgelines` theme's pictures, drawn in code and CC0; see
+  [CREDITS.md](CREDITS.md).
+- One frosted-glass dock row of six apps and no grid (`single_row`), no hero app name, and the app's own
+  colour in the focus halo.
+- No Inputs or Wi-Fi pill: this set's remote has an Input button, and Settings covers the rest. The
+  top right keeps the app-library and Settings buttons.
+- Back on Home opens the clock screensaver, and so do five idle minutes.
+
+[`make_wallpaper.py`](make_wallpaper.py) draws the abstract backdrop used before the ridgelines; it is
+kept because it needs no photo and no licence, for anyone who wants a plain dark field instead.
+
+The launcher also carries a **hero clock** for this TV (128sp instead of 52sp, with the date and
+greeting scaled to match), which is a change to the launcher layout on this branch,
+not something a theme can set.
+
+## Add-ons on this set
+
+| Add-on | Why |
+|---|---|
+| [`addons/weather`](../../addons/weather/) | The forecast as a card. Open-Meteo, no account or key |
+| [`addons/now-playing`](../../addons/now-playing/) | What is playing, with the remote as the transport. No network; written for this TV |
+
+## Measured here
+
+| | |
+|---|---|
+| Launcher memory | 35 MB PSS (of 2.7 GB) |
+| Cold start | 594-765 ms |
+| Launcher APK | 581,013 B, under the 576 KB gate |
+| Home after a cold reboot | `com.gathin.tvhome`, no `RecoveryActivity` in logcat |
+| Remote | Input, Settings, the app buttons and held volume all work, with no key service enabled |
